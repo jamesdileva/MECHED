@@ -16,7 +16,10 @@ extends Node3D
 
 func _ready() -> void:
 	# Match flow (S20/S21): the menus chose the player's chassis, difficulty,
-	# and battlefield.
+	# and battlefield. Spectator (S38): no player side — both entities are
+	# AI-driven; the chassis pick names AI 1, the scene's second mech is AI 2.
+	if MatchSession.spectator:
+		_match.player_index = -1
 	$Mech.definition = load(MatchSession.player_chassis)
 	_match.ai_difficulty = MatchSession.ai_difficulty
 	var map_definition: Resource = load(MatchSession.map_path)
@@ -52,10 +55,20 @@ func _process(_delta: float) -> void:
 	# grabs focus so REMATCH / MAIN MENU are controller-navigable.
 	if _match.turn_manager.state.match_result != &"" and not _victory.visible:
 		var winner: String = _match.turn_manager.state.winner
-		_result_label.text = "VICTORY" \
-				if winner == String($Mech.display_name()) else "DEFEAT"
+		_result_label.text = result_text(_match.player_index < 0, winner,
+				String($Mech.display_name()),
+				String(_match.turn_manager.state.match_result))
 		_victory.visible = true
 		_rematch_button.grab_focus()
+
+
+## The overlay line (S38): a spectator has no side to cheer for — the result
+## names the winner. Pure so the flow is headless-testable.
+static func result_text(spectator: bool, winner: String, player_name: String,
+		match_result: String) -> String:
+	if spectator:
+		return match_result
+	return "VICTORY" if winner == player_name else "DEFEAT"
 
 
 func _unhandled_input(event: InputEvent) -> void:

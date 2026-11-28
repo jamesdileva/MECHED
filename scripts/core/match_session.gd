@@ -10,3 +10,6 @@ var ai_difficulty := "Normal"
 var ai_personality := "Opportunist"
 var map_path := DEFAULT_MAP
 var mode_path := "res://data/modes/elimination.tres"
+## Spectator mode (S38): every entity is AI-driven — the battle runs AI vs AI
+## while the player watches. The main menu sets it; the FIGHT path clears it.
+var spectator := false

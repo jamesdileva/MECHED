@@ -224,9 +224,12 @@ func facing() -> float:
 
 
 ## Walk-speed reference for the match layer's energy accounting (the controller
-## spends requested distance = |axis| × this × dt).
+## spends requested distance = |axis| × this × dt). Falls back to the node
+## lookup like the other movement accesses — detached instances (headless
+## tests) have no @onready movement node and cost no energy.
 func max_speed() -> float:
-	return _movement.max_speed
+	var movement: Node = _movement if _movement != null else get_node_or_null("Movement")
+	return movement.max_speed if movement != null else 0.0
 
 
 ## Map-driven movement bounds (S21): the definition's limits replace the

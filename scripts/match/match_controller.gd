@@ -39,13 +39,18 @@ const MatchReplayScript := preload("res://scripts/match/match_replay.gd")
 const DEFAULT_WEAPONS: Array = [WEAPON_ROCKET, WEAPON_GRENADE, WEAPON_ENERGY]
 
 @export var player_index := 0
+## -1 = no player (S38 spectator): every entity runs its own AI driver and
+## the battle plays out AI vs AI. The battle scene sets this from
+## MatchSession.spectator.
 ## AI difficulty preset name (S18): "Easy" / "Normal" / "Hard" / "Expert".
 ## Hard is the default so the S16/S17 behaviors ship enabled.
 @export var ai_difficulty := "Hard"
 
 var turn_manager
 var entities: Array[Node] = []
-var _ai = null
+## Per-entity AI drivers (S38): each AI mech owns one — a driver carries
+## per-turn state (phase, plan, aim), which must never leak across sides.
+var _ai_drivers: Array = []
 ## Test-injection point for the S24 balance config (null = use the autoload).
 var _balance_test_cfg: Resource = null
 ## Live shells (S27 camera tracking): first valid one is the camera focus.
@@ -77,6 +82,8 @@ var _replay_turn := -1
 ## the entity keys used by MatchState and the HUD.
 func setup(p_entities: Array) -> void:
 	entities.assign(p_entities)
+	_ai_drivers.clear()
+	_ai_drivers.resize(entities.size())
 	turn_manager = TurnManagerScript.new()
 	var names := PackedStringArray()
 	var used := {}
@@ -355,15 +362,40 @@ func _tick_zones(delta: float) -> void:
 				_apply_damage(mech, damage, "zone")
 
 
-## The AI opponent's driver (S15/S16): the ai_driver state machine sets intent,
-## the match layer consumes its fire request through the shared release path.
+## The AI driver for one entity (S15/S16/S38): lazily created per index, so a
+## spectator match runs two independent state machines.
+func _ai_driver(index: int):
+	if index < 0 or index >= _ai_drivers.size():
+		return null
+	var driver = _ai_drivers[index]
+	if driver == null:
+		driver = AIDriverScript.new()
+		driver.difficulty = AIDifficultyScript.profile_for(ai_difficulty)
+		driver.personality = AIPersonalityScript.profile_for(MatchSession.ai_personality)
+		_ai_drivers[index] = driver
+	return driver
+
+
+## The active entity's AI driver, or null when the active entity is the
+## player (or the match has not begun).
+func _active_ai_driver():
+	if turn_manager == null or not turn_manager.state.started:
+		return null
+	var active: int = turn_manager.state.active_index
+	if active == player_index:
+		return null
+	return _ai_driver(active)
+
+
+## The AI driver's per-tick update (S15/S16): the ai_driver state machine sets
+## intent, the match layer consumes its fire request through the shared
+## release path.
 func _drive_ai(mech, index: int, delta: float) -> void:
-	if _ai == null:
-		_ai = AIDriverScript.new()
-		_ai.difficulty = AIDifficultyScript.profile_for(ai_difficulty)
-		_ai.personality = AIPersonalityScript.profile_for(MatchSession.ai_personality)
+	var driver = _ai_driver(index)
+	if driver == null:
+		return
 	var enemies: Array = entities.filter(func(e): return e != mech)
-	_ai.update(mech, enemies, turn_manager.state, turn_manager, terrain, delta)
+	driver.update(mech, enemies, turn_manager.state, turn_manager, terrain, delta)
 
 
 ## Shared release path for every driver (player + AI): submit the FireAction
@@ -379,19 +411,16 @@ func _release_fire(mech, index: int, power: float) -> void:
 	mech.charge = 0.0
 
 
-## Hand-off from the AI driver: it asks for a release, the match layer fires.
+## Hand-off from the AI driver (S38): the ACTIVE entity's driver asks for a
+## release, the match layer fires. Nobody else spawns projectiles.
 func _consume_ai_fire() -> void:
-	if _ai == null or _ai.fire_request < 0.0:
+	var driver = _active_ai_driver()
+	if driver == null or driver.fire_request < 0.0:
 		return
-	var power: float = _ai.fire_request
-	_ai.fire_request = -1.0
-	var ai_index: int = -1
-	for i in entities.size():
-		if i != player_index:
-			ai_index = i
-			break
-	if ai_index >= 0:
-		_release_fire(entities[ai_index], ai_index, power)
+	var power: float = driver.fire_request
+	driver.fire_request = -1.0
+	var index: int = turn_manager.state.active_index
+	_release_fire(entities[index], index, power)
 
 
 ## S23: the generic ability loop — data-driven per chassis. Inputs, cooldowns,

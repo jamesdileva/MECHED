@@ -119,6 +119,19 @@ Press **F3** first to hide the debug HUD — then, per the roadmap verification,
 - [ ] **Map overview**: press **C** (or R3 stick click) to toggle the zoomed-out full-battlefield framing; press again to return.
 - [ ] Framing always answers: where am I, where is my enemy, what changed?
 
+### 13. Spectator mode (S38) — AI vs AI
+- [ ] Main menu shows **SPECTATE** and **REPLAYS** under FIGHT.
+- [ ] SPECTATE → the usual selects (pick a chassis + difficulty — that's AI 1) → the battle runs **both sides AI**; you watch. Camera swings per active mech, HUD tracks both.
+- [ ] Both AIs take turns, shell each other, and the match ends with the overlay naming **the winner** (not VICTORY/DEFEAT); REMATCH replays the same AI vs AI setup.
+- [ ] After a full match (player or spectated), check `%APPDATA%/Godot/app_userdata/MECHED/replays/` — a `match_<timestamp>.json` log exists.
+
+### 14. Replay viewer (S37/S38) — scrub a recorded match
+- [ ] REPLAYS opens the viewer; with no replays yet it says so (finish a match first).
+- [ ] With a replay saved: the title names the map/mode/seed; two colored entity displays stand at their turn-start positions; health shows per entity.
+- [ ] **NEXT/PREV** step event-by-event — the log panel lines up (turns, shots, damage with source, abilities, carves), health updates, and **terrain craters appear as you cross carve events** (END then START re-syncs from scratch).
+- [ ] **END** jumps to the result — winner line appears; **START** returns to the clean battlefield.
+- [ ] **FILE** cycles saved replays; BACK returns to the menu.
+
 ## Notes
 
 (write findings here)
