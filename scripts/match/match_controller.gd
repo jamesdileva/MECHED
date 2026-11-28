@@ -32,6 +32,7 @@ const ProjectileScript := preload("res://scripts/projectiles/projectile.gd")
 const AIDriverScript := preload("res://scripts/ai/ai_driver.gd")
 const AIDifficultyScript := preload("res://scripts/ai/ai_difficulty.gd")
 const AIPersonalityScript := preload("res://scripts/ai/ai_personality.gd")
+const MatchReplayScript := preload("res://scripts/match/match_replay.gd")
 
 ## Universal weapons (S11): the default loadout every chassis equips when its
 ## definition does not name a specific one.
@@ -63,6 +64,11 @@ var map_definition: Resource = null
 ## S22 hazards: {region, dps} zones ticked every frame, and live barrel nodes.
 var _zones: Array = []
 var _barrels: Array = []
+## S37 replay recorder: passive — the event log is written as the match
+## plays and changes no behavior. Saved to user://replays/ at match end.
+var replay = null
+## The turn number the replay last recorded (turn-start events fire on change).
+var _replay_turn := -1
 
 
 ## Wires the entity list (index = turn order) and begins the match.
@@ -121,7 +127,119 @@ func setup(p_entities: Array) -> void:
 				else DEFAULT_WEAPONS
 		turn_manager.state.set_loadout(entity_name, loadout)
 	_setup_hazards()
+	_start_replay_recording()
+	_record_replay_turn()
 	add_to_group("match_controller")
+
+
+## S37: opens the replay log with the match-start snapshot (entities, seed,
+## map/mode, difficulty, personality, starting health, loadouts). The seed is
+## stored as a string — JSON's float64 would silently round a uint64 seed.
+func _start_replay_recording() -> void:
+	replay = MatchReplayScript.new()
+	var starting_health: Dictionary = {}
+	var loadouts: Dictionary = {}
+	for entity in entities:
+		var entity_name := String(entity.display_name())
+		starting_health[entity_name] = turn_manager.state.entity_max_health(entity_name)
+		var weapon_names: Array = []
+		for weapon in turn_manager.state.weapon_loadouts.get(entity_name, []):
+			weapon_names.append(weapon.display_name)
+		loadouts[entity_name] = weapon_names
+	replay.begin({
+		"entities": Array(turn_manager.state.entity_names),
+		"seed": str(turn_manager.state.rng.get_seed()),
+		"map_path": MatchSession.map_path,
+		"mode_path": MatchSession.mode_path,
+		"difficulty": ai_difficulty,
+		"personality": MatchSession.ai_personality,
+		"starting_health": starting_health,
+		"loadouts": loadouts,
+	})
+	_replay_turn = -1
+
+
+## S37: records the turn-start event pair (turn + positions) whenever the
+## turn number changes; called from setup (turn 1) and per physics frame.
+## Sampling happens right after the transition, before the new driver moves
+## anything — positions are the turn-start state.
+func _record_replay_turn() -> void:
+	if replay == null or turn_manager == null:
+		return
+	var s = turn_manager.state
+	if not s.started or s.turn_number == _replay_turn:
+		return
+	_replay_turn = s.turn_number
+	replay.record(MatchReplayScript.TYPE_TURN, {
+		"active": s.active_entity_name(),
+		"wind": s.wind,
+	}, s.turn_number)
+	var positions: Dictionary = {}
+	for entity in entities:
+		positions[String(entity.display_name())] = entity.position
+	replay.record(MatchReplayScript.TYPE_POSITIONS, positions, s.turn_number)
+
+
+## S37: the winner is recorded at whichever path declares it (kill or mode
+## tick); the log auto-saves once — only for matches running in the tree
+## (headless tests record but never write files).
+func _record_winner(winner_name: String) -> void:
+	if replay == null:
+		return
+	if replay.winner() != "":
+		return
+	replay.record(MatchReplayScript.TYPE_WINNER, {"winner": winner_name},
+			turn_manager.state.turn_number)
+	if not is_inside_tree() or replay.meta.is_empty():
+		return
+	replay.save_replay(MatchReplayScript.default_path())
+
+
+## S37: the shot event — shooter, weapon, power, aim angle, origin. The
+## muzzle offset is presentation; the replay records the shooter's body
+## position (a detached recorder falls back to local position — headless
+## tooling; live matches always have in-tree mechs).
+func _record_shot(mech, power: float) -> void:
+	if replay == null:
+		return
+	var weapon = turn_manager.state.active_weapon(String(mech.display_name()))
+	replay.record(MatchReplayScript.TYPE_SHOT, {
+		"entity": String(mech.display_name()),
+		"weapon": weapon.display_name if weapon != null else "",
+		"power": power,
+		"angle": mech.aim_angle,
+		"origin": mech.global_position if mech.is_inside_tree() else mech.position,
+	}, turn_manager.state.turn_number)
+
+
+## S37: the blast and the carve it made (terrain records only when a carve
+## actually applied — a no-terrain match has no terrain changes to replay).
+func _record_impact(position: Vector3, stats: Dictionary) -> void:
+	if replay == null:
+		return
+	replay.record(MatchReplayScript.TYPE_IMPACT, {
+		"position": position,
+		"radius": stats.get("explosion_radius", Ballistics.EXPLOSION_RADIUS),
+	}, turn_manager.state.turn_number)
+
+
+func _record_terrain(position: Vector3, radius: float) -> void:
+	if replay == null:
+		return
+	replay.record(MatchReplayScript.TYPE_TERRAIN, {
+		"position": position,
+		"radius": radius,
+	}, turn_manager.state.turn_number)
+
+
+## S37: discrete ability activations (toggle/burst) and hold starts.
+func _record_ability(mech, ability_name: String) -> void:
+	if replay == null:
+		return
+	replay.record(MatchReplayScript.TYPE_ABILITY, {
+		"entity": String(mech.display_name()),
+		"ability": ability_name,
+	}, turn_manager.state.turn_number)
 
 
 ## S22: materialize the map's hazards — zone data stays pure (ticked per
@@ -175,6 +293,7 @@ func _physics_process(delta: float) -> void:
 	_tick_zones(delta)
 	_tick_game_mode(delta)
 	turn_manager.tick(delta)
+	_record_replay_turn()
 	var active: int = turn_manager.state.active_index
 	for i in entities.size():
 		var mech = entities[i]
@@ -212,6 +331,7 @@ func _tick_game_mode(delta: float) -> void:
 			delta, positions, siege_down)
 	if winner != "":
 		turn_manager.state.declare_winner(winner)
+		_record_winner(winner)
 
 
 func _siege_target_down() -> bool:
@@ -232,7 +352,7 @@ func _tick_zones(delta: float) -> void:
 			var damage: float = MapHazardScript.zone_damage(
 					zone["region"], mech.position, zone["dps"], delta)
 			if damage > 0.0:
-				_apply_damage(mech, damage)
+				_apply_damage(mech, damage, "zone")
 
 
 ## The AI opponent's driver (S15/S16): the ai_driver state machine sets intent,
@@ -255,6 +375,7 @@ func _release_fire(mech, index: int, power: float) -> void:
 			String(mech.display_name()))
 	if turn_manager.submit_action(action, index):
 		_spawn_projectile(mech, power)
+		_record_shot(mech, power)
 	mech.charge = 0.0
 
 
@@ -287,6 +408,7 @@ func _drive_abilities(mech, index: int, delta: float, in_move_phase: bool,
 		match ability.trigger:
 			"toggle":
 				if in_move_phase and InputLayer.is_action_just_pressed(input) and ready:
+					_record_ability(mech, ability.ability_name)
 					mech.apply_ability(ability)
 					mech.start_cooldown(ability.ability_name, ability.cooldown)
 			"burst":
@@ -295,6 +417,7 @@ func _drive_abilities(mech, index: int, delta: float, in_move_phase: bool,
 					if ability.energy_cost > 0.0 \
 							and not turn_manager.spend_energy(index, ability.energy_cost):
 						continue
+					_record_ability(mech, ability.ability_name)
 					mech.apply_ability(ability)
 					mech.start_cooldown(ability.ability_name, ability.cooldown)
 			"hold":
@@ -314,11 +437,24 @@ func _drive_abilities(mech, index: int, delta: float, in_move_phase: bool,
 						paid = turn_manager.spend_fuel(index,
 								mech.fuel_burn() * ability.param * delta)
 					if paid:
+						if not _hold_state_active(mech, ability.ability_name):
+							_record_ability(mech, ability.ability_name)
 						mech.hold_ability(ability)
 					else:
 						mech.release_ability(ability)
 				else:
 					mech.release_ability(ability)
+
+
+## S37: hold abilities gate every tick while held — the replay records only
+## the transition into an active hold, keyed off the mechanic's state flag.
+func _hold_state_active(mech, ability_name: String) -> bool:
+	match ability_name:
+		"wall_climb":
+			return mech.climbing
+		"hover":
+			return mech.hovering
+	return false
 
 
 func _drive_player(mech, index: int, delta: float) -> void:
@@ -451,6 +587,7 @@ func _resolve_impact(position: Vector3, stats: Dictionary, is_final: bool) -> vo
 	fx.global_position = position
 	# S27 impact hold: presentation reads this to hold the camera on the blast.
 	last_impact = {"pos": position, "at": Time.get_ticks_msec()}
+	_record_impact(position, stats)
 
 	var params := PhysicsShapeQueryParameters3D.new()
 	var sphere := SphereShape3D.new()
@@ -498,6 +635,7 @@ func _resolve_impact(position: Vector3, stats: Dictionary, is_final: bool) -> vo
 		var carve: float = stats.get("explosion_radius", Ballistics.EXPLOSION_RADIUS) \
 				* stats.get("terrain_damage_mult", 1.0)
 		terrain.apply_explosion(position, carve)
+		_record_terrain(position, carve)
 
 	# Multi-shot (S12): every submunition resolves independently; the turn
 	# passes only after the LAST shell dies.
@@ -544,7 +682,7 @@ func _detonate_barrel(barrel) -> void:
 					barrel.damage_max * Balance.config.damage_mult,
 					Ballistics.DIRECT_HIT_RADIUS)
 			if damage > 0.0:
-				_apply_damage(collider, damage)
+				_apply_damage(collider, damage, "barrel")
 			var impulse: Vector3 = Knockback.impulse(
 					collider.global_position, position,
 					collider.is_on_floor(), collider.mass, collider.anchored,
@@ -563,17 +701,26 @@ func _detonate_barrel(barrel) -> void:
 
 
 ## MatchState.mech_health is the source of truth; the mech node gets a mirror.
-func _apply_damage(mech: Node, amount: float) -> void:
+## `source` labels the replay event (shot / zone / barrel).
+func _apply_damage(mech: Node, amount: float, source := "shot") -> void:
 	var entity_name := String(mech.display_name())
-	var new_health: float = turn_manager.state.apply_damage(entity_name,
-			amount * mech.damage_taken_mult())
+	var applied: float = amount * mech.damage_taken_mult()
+	var new_health: float = turn_manager.state.apply_damage(entity_name, applied)
 	mech.sync_health(new_health)
+	if replay != null:
+		replay.record(MatchReplayScript.TYPE_DAMAGE, {
+			"entity": entity_name,
+			"amount": applied,
+			"source": source,
+			"health_after": new_health,
+		}, turn_manager.state.turn_number)
 	# Minimal victory rule (S15): a chassis at zero health ends the match —
 	# the survivor takes the result. Full match flow arrives in S20.
 	if new_health <= 0.0:
 		for other_name in turn_manager.state.entity_names:
 			if other_name != entity_name:
 				turn_manager.state.declare_winner(other_name)
+				_record_winner(other_name)
 
 
 func status_line() -> String:
