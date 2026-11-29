@@ -1,0 +1,47 @@
+[gd_resource type="Resource" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/terrain/map_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/terrain/map_op.gd" id="2_op"]
+
+[sub_resource type="Resource" id="op_ground"]
+script = ExtResource("2_op")
+kind = "rect"
+rect = Rect2(-30, -4, 60, 4)
+solid = true
+
+[sub_resource type="Resource" id="op_carve_wall"]
+script = ExtResource("2_op")
+kind = "rect"
+rect = Rect2(6, 0, 1.2, 2.5)
+solid = true
+
+[sub_resource type="Resource" id="op_ledge_stairs"]
+script = ExtResource("2_op")
+kind = "staircase"
+start_x = 11.0
+base_y = 0.0
+base_height = 0.0
+step_width = 0.5
+step_height = 0.25
+step_count = 6
+solid = true
+
+[sub_resource type="Resource" id="op_ledge"]
+script = ExtResource("2_op")
+kind = "rect"
+rect = Rect2(14, 0, 4, 1.5)
+solid = true
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Tutorial"
+terrain_ops = [SubResource("op_ground"), SubResource("op_carve_wall"), SubResource("op_ledge_stairs"), SubResource("op_ledge")]
+structures = []
+hazards = []
+objectives = []
+supported_modes = PackedStringArray("Elimination")
+spawn_points = PackedVector3Array(-5, 2, 0, 22, 2, 0)
+wind_max = 0.0
+bounds_min_x = -27.0
+bounds_max_x = 27.0
+hidden = true

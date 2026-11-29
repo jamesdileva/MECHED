@@ -260,7 +260,9 @@ func _setup_hazards() -> void:
 	_barrels.clear()
 	if map_definition == null:
 		return
-	var current_scene := get_tree().current_scene
+	# Detached controllers (headless tests) have no scene to spawn props
+	# into; hazard data itself still parses cleanly.
+	var current_scene: Node = get_tree().current_scene if get_tree() != null else null
 	for hazard in map_definition.hazards:
 		if hazard == null:
 			continue

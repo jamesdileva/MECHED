@@ -39,15 +39,20 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -130.0
-offset_top = -94.0
+offset_top = -138.0
 offset_right = 130.0
-offset_bottom = 94.0
+offset_bottom = 138.0
 theme_override_constants/separation = 14
 
 [node name="FightButton" type="Button" parent="V"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 text = "FIGHT"
+
+[node name="TutorialButton" type="Button" parent="V"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+text = "TUTORIAL"
 
 [node name="SpectateButton" type="Button" parent="V"]
 unique_name_in_owner = true

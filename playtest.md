@@ -152,6 +152,18 @@ Press **F3** first to hide the debug HUD — then, per the roadmap verification,
 - [ ] **Destruction feedback**: craters + debris + shake together should make terrain kills feel like events.
 - [ ] Tuning knobs live in `data/fx/fx_config.tres` (particle counts, ring duration, recoil, shake intensity/decay, volume) — note anything you'd change and we tune it as a data edit.
 
+### 17. Tutorial (S46) — the eight lessons
+- [ ] Main menu shows **TUTORIAL** under FIGHT.
+- [ ] The lesson list walks **MOVE → AIM → FIRE → DESTROY TERRAIN → USE MOBILITY → USE MECH ABILITY → KNOCKBACK → POSITIONING**, each with a prompt at the bottom and a lesson counter top-left; the next lesson appears as soon as the current one's action is observed (no forced order — do them out of order if you like).
+- [ ] You drive the **Vulcan** (dash + air dash + jetpack); turns last 60s and there is **no wind**; the dummy doesn't take turns.
+- [ ] **Terrain lesson**: blow the wall (or ground) — a crater counts.
+- [ ] **Mobility lesson**: jump + hold Space for thrust (watch the fuel bar).
+- [ ] **Ability lesson**: dash with Shift / X.
+- [ ] **Knockback lesson**: deliberately DON'T shoot the dummy — hit the ground beside it until the blast shoves it ~1.5m. This is the roadmap's core line.
+- [ ] **Positioning lesson**: walk into the green marked zone on the ledge (high ground).
+- [ ] Completion shows *"you don't always need to shoot the enemy to win the turn"* + MAIN MENU button.
+- [ ] Edge case: kill the dummy during practice — the tutorial ends gracefully.
+
 ## Notes
 
 (write findings here)

@@ -35,6 +35,9 @@ const GRID_X_MIN := -30.0
 ## Mech movement bounds (S02 movement clamps are map-driven now).
 @export var bounds_min_x := -27.0
 @export var bounds_max_x := 27.0
+## Roster curation (S46): hidden maps (the tutorial) never appear in the
+## map-select scan — they load only through their own scene.
+@export var hidden := false
 
 
 ## Executes terrain ops and converts structures; returns the structure list

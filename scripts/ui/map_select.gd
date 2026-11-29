@@ -8,7 +8,8 @@ const MECH_SELECT := "res://scenes/menus/mech_select.tscn"
 const MAP_DIR := "res://data/maps"
 
 
-## The battlefield list is the data folder: every .tres is a MapDefinition.
+## The battlefield list is the data folder: every non-hidden .tres is a
+## MapDefinition (hidden maps like the tutorial load only via their scene).
 static func map_paths() -> PackedStringArray:
 	var out: PackedStringArray = []
 	var dir := DirAccess.open(MAP_DIR)
@@ -18,7 +19,9 @@ static func map_paths() -> PackedStringArray:
 	var file := dir.get_next()
 	while file != "":
 		if not dir.current_is_dir() and file.ends_with(".tres"):
-			out.append(MAP_DIR + "/" + file)
+			var map: Resource = load(MAP_DIR + "/" + file)
+			if map != null and not map.hidden:
+				out.append(MAP_DIR + "/" + file)
 		file = dir.get_next()
 	dir.list_dir_end()
 	out.sort()
