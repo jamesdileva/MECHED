@@ -35,6 +35,7 @@ const AIDriverScript := preload("res://scripts/ai/ai_driver.gd")
 const AIDifficultyScript := preload("res://scripts/ai/ai_difficulty.gd")
 const AIPersonalityScript := preload("res://scripts/ai/ai_personality.gd")
 const MatchReplayScript := preload("res://scripts/match/match_replay.gd")
+const AITrainingScript := preload("res://scripts/ai/ai_training.gd")
 
 ## Universal weapons (S11/S43): the default loadout every chassis equips when
 ## its definition does not name a specific one. The pool is a curated const
@@ -368,16 +369,25 @@ func _tick_zones(delta: float) -> void:
 				_apply_damage(mech, damage, "zone")
 
 
-## The AI driver for one entity (S15/S16/S38): lazily created per index, so a
-## spectator match runs two independent state machines.
+## The AI driver for one entity (S15/S16/S38/S47): lazily created per index,
+## so a spectator match runs two independent state machines. A training mode
+## (S47) swaps the competitive difficulty/personality for the demo profile.
 func _ai_driver(index: int):
 	if index < 0 or index >= _ai_drivers.size():
 		return null
 	var driver = _ai_drivers[index]
 	if driver == null:
 		driver = AIDriverScript.new()
-		driver.difficulty = AIDifficultyScript.profile_for(ai_difficulty)
-		driver.personality = AIPersonalityScript.profile_for(MatchSession.ai_personality)
+		var training: Dictionary = AITrainingScript.profile_for(
+				String(MatchSession.ai_mode))
+		if not training.is_empty():
+			driver.difficulty = training["difficulty"]
+			driver.personality = training["weights"]
+			driver.aerial = bool(training["aerial"])
+		else:
+			driver.difficulty = AIDifficultyScript.profile_for(ai_difficulty)
+			driver.personality = AIPersonalityScript.profile_for(
+					MatchSession.ai_personality)
 		_ai_drivers[index] = driver
 	return driver
 

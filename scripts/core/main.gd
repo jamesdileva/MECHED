@@ -7,6 +7,8 @@ extends Node3D
 ## setup. Gameplay systems attach under Main as sprints add them; this node
 ## never implements game rules itself.
 
+const AITrainingScript := preload("res://scripts/ai/ai_training.gd")
+
 @onready var _camera: Camera3D = $Camera3D
 @onready var _match: Node = $MatchController
 @onready var _victory: Control = %VictoryOverlay
@@ -26,6 +28,12 @@ func _ready() -> void:
 		_match.player_index = -1
 	$Mech.definition = load(MatchSession.player_chassis)
 	_match.ai_difficulty = MatchSession.ai_difficulty
+	# Training demo (S47): the opponent flies the chassis that best shows
+	# the mechanic being taught (Strider/Bastion/Wraith).
+	var training: Dictionary = AITrainingScript.profile_for(
+			String(MatchSession.ai_mode))
+	if not training.is_empty():
+		$DummyMech.definition = load(training["chassis"])
 	var map_definition: Resource = load(MatchSession.map_path)
 	_match.map_definition = map_definition
 	$Battlefield/TerrainSystem.map_definition = map_definition

@@ -32,6 +32,11 @@ const CHARGE_TIME := 1.2
 ## Walking at least this long before firing guarantees facing has flipped.
 const MIN_FACE_TIME := 0.4
 
+## Aerial traversal (S47): probe this far ahead for a ledge; a rise of at
+## least LEDGE_MIN above the current surface needs the jetpack.
+const LEDGE_PROBE_M := 1.5
+const LEDGE_MIN := 1.2
+
 ## Turn state machine: move → fire → (idle until the turn ends).
 var phase := "move"
 var last_turn := -1
@@ -44,6 +49,11 @@ var move_target_x := NAN
 var difficulty: Dictionary = {}
 ## Personality weights (S36): set by the match layer from MatchSession.
 var personality: Dictionary = {}
+## Aerial traversal (S47): jetpack demos take ledges by jumping and
+## thrusting. Off for every normal AI — intent still pays through the turn
+## manager.
+var aerial := false
+var _thrusting := false
 ## Set when the driver wants the match layer to release a shot at this power;
 ## consumed (and reset to -1) by the match layer — the driver stays decoupled
 ## from projectile spawning.
@@ -61,6 +71,7 @@ func reset() -> void:
 	_face_time = 0.0
 	move_target_x = NAN
 	fire_request = -1.0
+	_thrusting = false
 
 
 ## Per-tick driver update. Call only while this mech is the active entity and
@@ -137,8 +148,41 @@ func _move_phase(mech, target, state, tm, terrain, delta: float) -> void:
 		mech.move_axis = 1.0 if to_target > 0.0 else -1.0
 	else:
 		mech.move_axis = 1.0 if mech.position.x < move_target_x else -1.0
+		if aerial:
+			_aerial_traversal(mech, terrain, tm, delta)
 	tm.spend_movement(tm.state.active_index,
 			absf(mech.move_axis) * mech.max_speed() * delta)
+
+
+## Aerial traversal (S47): ledges taller than the jump arc are taken with the
+## jetpack — jump at the base, thrust while rising. Jump energy and fuel are
+## paid through the turn manager exactly like a player's jump/thrust.
+func _aerial_traversal(mech, terrain, tm, delta: float) -> void:
+	if mech.move_axis == 0.0 or terrain == null \
+			or not terrain.has_method("query_surface_y"):
+		return
+	var surface: float = terrain.query_surface_y(mech.position.x)
+	var ahead: float = terrain.query_surface_y(
+			mech.position.x + signf(mech.move_axis) * LEDGE_PROBE_M)
+	if mech.is_on_floor() and wants_ledge_jump(surface, ahead):
+		if tm.spend_jump(tm.state.active_index):
+			mech.want_jump = true
+			_thrusting = true
+	elif _thrusting and not mech.is_on_floor() and mech.can_thrust():
+		if tm.spend_fuel(tm.state.active_index, mech.fuel_burn() * delta):
+			mech.want_thrust = true
+		else:
+			_thrusting = false
+	elif mech.is_on_floor():
+		_thrusting = false
+
+
+## Pure ledge decision (S47): the ground ahead rises at least LEDGE_MIN above
+## the current surface — a step the walk can't cross, so the jetpack must.
+static func wants_ledge_jump(surface: float, ahead: float) -> bool:
+	if is_nan(surface) or is_nan(ahead):
+		return false
+	return ahead - surface >= LEDGE_MIN
 
 
 func _fire_phase(mech, state, delta: float) -> void:

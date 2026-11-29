@@ -6,6 +6,7 @@ extends Control
 
 const MECH_DIR := "res://data/mechs"
 const DIFFICULTIES: Array = ["Easy", "Normal", "Hard", "Expert"]
+const AITrainingScript := preload("res://scripts/ai/ai_training.gd")
 const MAIN_MENU := "res://scenes/menus/main_menu.tscn"
 const MAP_SELECT := "res://scenes/menus/map_select.tscn"
 
@@ -46,6 +47,9 @@ func _ready() -> void:
 		_difficulty_slot = 1
 	%DifficultyButton.text = "AI DIFFICULTY: %s" % DIFFICULTIES[_difficulty_slot].to_upper()
 	%DifficultyButton.pressed.connect(_on_difficulty)
+	%TrainingButton.text = "AI TRAINING: %s" % _training_label(
+			String(MatchSession.ai_mode)).to_upper()
+	%TrainingButton.pressed.connect(_on_training)
 	%BackButton.pressed.connect(_on_back)
 	var first: Button = %ChassisButtons.get_child(0)
 	_show_detail(load(entries[0]))
@@ -80,6 +84,19 @@ func _on_difficulty() -> void:
 	_difficulty_slot = (_difficulty_slot + 1) % DIFFICULTIES.size()
 	MatchSession.ai_difficulty = DIFFICULTIES[_difficulty_slot]
 	%DifficultyButton.text = "AI DIFFICULTY: %s" % DIFFICULTIES[_difficulty_slot].to_upper()
+
+
+## The training cycle (S47): OFF → Movement → Terrain → Jetpack → OFF.
+## A demo mode replaces difficulty/personality with the teaching profile and
+## the opponent flies its showcase chassis.
+func _on_training() -> void:
+	MatchSession.ai_mode = AITrainingScript.next_mode(String(MatchSession.ai_mode))
+	%TrainingButton.text = "AI TRAINING: %s" % _training_label(
+			String(MatchSession.ai_mode)).to_upper()
+
+
+func _training_label(mode: String) -> String:
+	return mode if mode != "" else "OFF"
 
 
 func _on_back() -> void:

@@ -164,6 +164,14 @@ Press **F3** first to hide the debug HUD — then, per the roadmap verification,
 - [ ] Completion shows *"you don't always need to shoot the enemy to win the turn"* + MAIN MENU button.
 - [ ] Edge case: kill the dummy during practice — the tutorial ends gracefully.
 
+### 18. Beginner AI / training (S47) — the three demo opponents
+- [ ] Mech select has an **AI TRAINING** cycle under the difficulty button: OFF → MOVEMENT → TERRAIN → JETPACK → OFF.
+- [ ] **MOVEMENT demo** (opponent flies the Strider): watch it deliberately reposition — it walks freely to the best ground and fires casual, dead-straight shots. Positioning should read as its whole game.
+- [ ] **TERRAIN demo** (opponent flies the Bastion): it plants (ANCHORED badge), shells the **ground beside you** and structures — footing, collapse and shove-offs over direct hits. Get shoved around; it's teaching.
+- [ ] **JETPACK demo** (opponent flies the Wraith): on broken maps (Broken Mesa stairs, Ruins steps) watch it **jump at ledge bases and thrust up** — aerial positioning. It pays jump energy + fuel honestly (its energy/fuel bars behave like yours).
+- [ ] Difficulty/personality choices are overridden while a demo is on; switching back to OFF restores them.
+- [ ] The demo works in spectate too (both sides run the profile; the right-side mech keeps its default chassis there).
+
 ## Notes
 
 (write findings here)
