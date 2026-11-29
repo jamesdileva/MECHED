@@ -30,11 +30,16 @@ func test_menu_scenes_load_with_required_nodes() -> void:
 
 
 func test_chassis_entries_all_load() -> void:
-	# The mech select list is data-driven: every entry must resolve.
-	for path in ["res://data/mechs/standard_mech.tres", "res://data/mechs/strider.tres",
-			"res://data/mechs/wraith.tres", "res://data/mechs/bastion.tres"]:
+	# The roster is the data folder (S43): the select screen's scan must
+	# resolve every entry — five chassis ship.
+	var select: Node = load(MECH_SELECT).instantiate()
+	var entries: PackedStringArray = select.chassis_paths()
+	select.free()
+	assert_equal(entries.size(), 5, "five chassis in the roster")
+	for path in entries:
 		var def: Resource = load(path)
-		assert_true(def != null, "%s loads" % path.get_file())
+		assert_true(def != null and "max_health" in def,
+				"%s loads as a chassis" % path.get_file())
 
 
 func test_duplicate_chassis_names_are_uniqued() -> void:

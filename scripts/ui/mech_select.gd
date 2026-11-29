@@ -1,14 +1,10 @@
 extends Control
-## Mech select (S20): the four chassis as focusable buttons with a data-driven
-## detail panel, plus the AI difficulty cycle. Controller-navigable (vertical
-## button list, first button focused on entry).
+## Mech select (S20/S43): the chassis buttons are data-driven from the data
+## folder itself — any MechDefinition dropped into res://data/mechs/ joins
+## the roster (modifiers filtered out — they carry no max_health). Detail
+## panel + AI difficulty cycle; controller-navigable.
 
-const MECH_SELECT_ENTRIES: Array = [
-	"res://data/mechs/standard_mech.tres",
-	"res://data/mechs/strider.tres",
-	"res://data/mechs/wraith.tres",
-	"res://data/mechs/bastion.tres",
-]
+const MECH_DIR := "res://data/mechs"
 const DIFFICULTIES: Array = ["Easy", "Normal", "Hard", "Expert"]
 const MAIN_MENU := "res://scenes/menus/main_menu.tscn"
 const MAP_SELECT := "res://scenes/menus/map_select.tscn"
@@ -16,8 +12,28 @@ const MAP_SELECT := "res://scenes/menus/map_select.tscn"
 var _difficulty_slot := 1  # Normal
 
 
+## The roster is the data folder: every .tres with a max_health is a chassis.
+static func chassis_paths() -> PackedStringArray:
+	var out: PackedStringArray = []
+	var dir := DirAccess.open(MECH_DIR)
+	if dir == null:
+		return out
+	dir.list_dir_begin()
+	var file := dir.get_next()
+	while file != "":
+		if not dir.current_is_dir() and file.ends_with(".tres"):
+			var res: Resource = load(MECH_DIR + "/" + file)
+			if res != null and "max_health" in res:
+				out.append(MECH_DIR + "/" + file)
+		file = dir.get_next()
+	dir.list_dir_end()
+	out.sort()
+	return out
+
+
 func _ready() -> void:
-	for path in MECH_SELECT_ENTRIES:
+	var entries := chassis_paths()
+	for path in entries:
 		var def: Resource = load(path)
 		var button := Button.new()
 		button.text = String(def.display_name).to_upper()
@@ -32,7 +48,7 @@ func _ready() -> void:
 	%DifficultyButton.pressed.connect(_on_difficulty)
 	%BackButton.pressed.connect(_on_back)
 	var first: Button = %ChassisButtons.get_child(0)
-	_show_detail(load(MECH_SELECT_ENTRIES[0]))
+	_show_detail(load(entries[0]))
 	first.grab_focus()
 
 

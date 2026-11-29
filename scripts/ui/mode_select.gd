@@ -15,7 +15,7 @@ func _ready() -> void:
 			continue
 		var mode: Resource = load(mode_path)
 		var button := Button.new()
-		button.text = String(mode.display_name).to_upper()
+		button.text = String(mode.mode_name).to_upper()
 		button.custom_minimum_size = Vector2(0, 44)
 		button.pressed.connect(_on_mode.bind(mode_path))
 		%ModeButtons.add_child(button)

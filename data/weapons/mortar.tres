@@ -1,0 +1,19 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_definition.gd" id="1_weap"]
+
+[resource]
+script = ExtResource("1_weap")
+display_name = "Mortar"
+speed_min = 6.0
+speed_max = 16.0
+damage_max = 30.0
+explosion_radius = 3.5
+direct_hit_radius = 1.0
+knockback_radius = 6.0
+knockback_force = 16.0
+bounces = 0
+bounciness = 0.0
+gravity_mult = 1.8
+terrain_damage_mult = 1.6
+lifetime = 10.0

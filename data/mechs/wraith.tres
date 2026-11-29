@@ -22,6 +22,7 @@ trigger = "burst"
 energy_cost = 25.0
 cooldown = 6.0
 param = 10.0
+airborne = true
 
 [resource]
 script = ExtResource("1_def")

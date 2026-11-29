@@ -27,6 +27,8 @@ const MapHazardScript := preload("res://scripts/terrain/map_hazard.gd")
 const GameModeScript := preload("res://scripts/match/game_mode.gd")
 const WEAPON_ROCKET := preload("res://data/weapons/rocket.tres")
 const WEAPON_GRENADE := preload("res://data/weapons/grenade.tres")
+const WEAPON_MORTAR := preload("res://data/weapons/mortar.tres")
+const WEAPON_RICOCHET := preload("res://data/weapons/ricochet.tres")
 const WEAPON_ENERGY := preload("res://data/weapons/energy_shot.tres")
 const ProjectileScript := preload("res://scripts/projectiles/projectile.gd")
 const AIDriverScript := preload("res://scripts/ai/ai_driver.gd")
@@ -34,9 +36,11 @@ const AIDifficultyScript := preload("res://scripts/ai/ai_difficulty.gd")
 const AIPersonalityScript := preload("res://scripts/ai/ai_personality.gd")
 const MatchReplayScript := preload("res://scripts/match/match_replay.gd")
 
-## Universal weapons (S11): the default loadout every chassis equips when its
-## definition does not name a specific one.
-const DEFAULT_WEAPONS: Array = [WEAPON_ROCKET, WEAPON_GRENADE, WEAPON_ENERGY]
+## Universal weapons (S11/S43): the default loadout every chassis equips when
+## its definition does not name a specific one. The pool is a curated const
+## — order is the gameplay default progression (starter → heavy → specialist).
+const DEFAULT_WEAPONS: Array = [WEAPON_ROCKET, WEAPON_GRENADE, WEAPON_MORTAR,
+		WEAPON_RICOCHET, WEAPON_ENERGY]
 
 @export var player_index := 0
 ## -1 = no player (S38 spectator): every entity runs its own AI driver and

@@ -1,21 +1,33 @@
 extends Control
-## Map select (S20/S21): the buttons are data-driven from the map list —
-## each entry is a MapDefinition resource; the same match system loads any
-## of them without code changes (roadmap verification).
+## Map select (S20/S21/S43): the buttons are data-driven from the data folder
+## itself — any MapDefinition dropped into res://data/maps/ joins the list;
+## the same match system loads any of them without code changes.
 
 const BATTLE := "res://scenes/main/main.tscn"
 const MECH_SELECT := "res://scenes/menus/mech_select.tscn"
+const MAP_DIR := "res://data/maps"
 
-const MAPS: Array = [
-	"res://data/maps/canyon.tres",
-	"res://data/maps/floating_islands.tres",
-	"res://data/maps/industrial_ruins.tres",
-]
+
+## The battlefield list is the data folder: every .tres is a MapDefinition.
+static func map_paths() -> PackedStringArray:
+	var out: PackedStringArray = []
+	var dir := DirAccess.open(MAP_DIR)
+	if dir == null:
+		return out
+	dir.list_dir_begin()
+	var file := dir.get_next()
+	while file != "":
+		if not dir.current_is_dir() and file.ends_with(".tres"):
+			out.append(MAP_DIR + "/" + file)
+		file = dir.get_next()
+	dir.list_dir_end()
+	out.sort()
+	return out
 
 
 func _ready() -> void:
 	var first: Button = null
-	for path in MAPS:
+	for path in map_paths():
 		var map: Resource = load(path)
 		var button := Button.new()
 		button.text = String(map.display_name).to_upper()

@@ -1,0 +1,169 @@
+[gd_resource type="Resource" load_steps=25 format=3]
+
+[ext_resource type="Script" path="res://scripts/terrain/map_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/terrain/map_op.gd" id="2_op"]
+[ext_resource type="Script" path="res://scripts/terrain/map_structure.gd" id="3_struct"]
+[ext_resource type="Script" path="res://scripts/terrain/map_hazard.gd" id="4_hazard"]
+[ext_resource type="Script" path="res://scripts/terrain/map_objective.gd" id="5_obj"]
+
+[sub_resource type="Resource" id="op_ground"]
+script = ExtResource("2_op")
+kind = "rect"
+rect = Rect2(-30, -4, 60, 4)
+solid = true
+
+[sub_resource type="Resource" id="op_stair_west"]
+script = ExtResource("2_op")
+kind = "staircase"
+start_x = -26.0
+base_y = 0.0
+base_height = 0.0
+step_width = 0.5
+step_height = 0.375
+step_count = 8
+solid = true
+
+[sub_resource type="Resource" id="op_mesa_west"]
+script = ExtResource("2_op")
+kind = "rect"
+rect = Rect2(-22, 0, 12, 3)
+solid = true
+
+[sub_resource type="Resource" id="op_crater_midfield"]
+script = ExtResource("2_op")
+kind = "circle"
+center = Vector2(-8, -0.5)
+radius = 3.0
+solid = false
+
+[sub_resource type="Resource" id="op_crater_lava"]
+script = ExtResource("2_op")
+kind = "circle"
+center = Vector2(2, -0.5)
+radius = 2.5
+solid = false
+
+[sub_resource type="Resource" id="op_ridge"]
+script = ExtResource("2_op")
+kind = "rect"
+rect = Rect2(8, 0, 6, 1.2)
+solid = true
+
+[sub_resource type="Resource" id="op_stair_east"]
+script = ExtResource("2_op")
+kind = "staircase"
+start_x = 14.0
+base_y = 0.0
+base_height = 0.0
+step_width = 0.5
+step_height = 0.3125
+step_count = 8
+solid = true
+
+[sub_resource type="Resource" id="op_mesa_east"]
+script = ExtResource("2_op")
+kind = "rect"
+rect = Rect2(18, 0, 8, 2.5)
+solid = true
+
+[sub_resource type="Resource" id="op_arch_col_a"]
+script = ExtResource("2_op")
+kind = "rect"
+rect = Rect2(4.5, 0, 0.5, 2.5)
+solid = true
+
+[sub_resource type="Resource" id="op_arch_col_b"]
+script = ExtResource("2_op")
+kind = "rect"
+rect = Rect2(7, 0, 0.5, 2.5)
+solid = true
+
+[sub_resource type="Resource" id="op_arch_deck"]
+script = ExtResource("2_op")
+kind = "rect"
+rect = Rect2(4, 2.5, 4, 0.5)
+solid = true
+
+[sub_resource type="Resource" id="struct_arch"]
+script = ExtResource("3_struct")
+structure_name = "arch"
+region = Rect2(4, 2.5, 4, 0.5)
+anchors = PackedVector2Array(4.75, 1.5, 7.25, 1.5)
+
+[sub_resource type="Resource" id="hazard_crater_lava"]
+script = ExtResource("4_hazard")
+hazard_name = "crater_lava"
+kind = "zone"
+region = Rect2(0, -3, 4, 1.5)
+damage_per_second = 15.0
+
+[sub_resource type="Resource" id="hazard_mesa_barrels"]
+script = ExtResource("4_hazard")
+hazard_name = "mesa_barrel_a"
+kind = "explosive"
+position = Vector3(-16, 3.5, 0)
+explosion_radius = 3.0
+damage_max = 30.0
+knockback_force = 12.0
+
+[sub_resource type="Resource" id="hazard_mesa_barrels_b"]
+script = ExtResource("4_hazard")
+hazard_name = "mesa_barrel_b"
+kind = "explosive"
+position = Vector3(-14.5, 3.5, 0)
+explosion_radius = 3.0
+damage_max = 30.0
+knockback_force = 12.0
+
+[sub_resource type="Resource" id="obj_control_mesa_east"]
+script = ExtResource("5_obj")
+objective_name = "mesa_east_control"
+kind = "control_zone"
+region = Rect2(20, 2.5, 4, 2.5)
+order = 0
+structure_name = ""
+
+[sub_resource type="Resource" id="obj_cp_flat"]
+script = ExtResource("5_obj")
+objective_name = "cp_midfield"
+kind = "checkpoint"
+region = Rect2(-4, 0, 2, 2)
+order = 0
+structure_name = ""
+
+[sub_resource type="Resource" id="obj_cp_ridge"]
+script = ExtResource("5_obj")
+objective_name = "cp_ridge"
+kind = "checkpoint"
+region = Rect2(9, 1.2, 3, 2)
+order = 1
+structure_name = ""
+
+[sub_resource type="Resource" id="obj_cp_mesa_east"]
+script = ExtResource("5_obj")
+objective_name = "cp_mesa_east"
+kind = "checkpoint"
+region = Rect2(21, 2.5, 3, 2)
+order = 2
+structure_name = ""
+
+[sub_resource type="Resource" id="obj_siege_arch"]
+script = ExtResource("5_obj")
+objective_name = "siege_arch"
+kind = "siege_target"
+region = Rect2(4, 2.5, 4, 0.5)
+order = 0
+structure_name = "arch"
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Broken Mesa"
+terrain_ops = [SubResource("op_ground"), SubResource("op_stair_west"), SubResource("op_mesa_west"), SubResource("op_crater_midfield"), SubResource("op_crater_lava"), SubResource("op_ridge"), SubResource("op_stair_east"), SubResource("op_mesa_east"), SubResource("op_arch_col_a"), SubResource("op_arch_col_b"), SubResource("op_arch_deck")]
+structures = [SubResource("struct_arch")]
+hazards = [SubResource("hazard_crater_lava"), SubResource("hazard_mesa_barrels"), SubResource("hazard_mesa_barrels_b")]
+objectives = [SubResource("obj_control_mesa_east"), SubResource("obj_cp_flat"), SubResource("obj_cp_ridge"), SubResource("obj_cp_mesa_east"), SubResource("obj_siege_arch")]
+supported_modes = PackedStringArray("Elimination", "Control", "Siege", "Survive", "Mobility Race")
+spawn_points = PackedVector3Array(-3, 2, 0, 21, 4, 0)
+wind_max = 7.0
+bounds_min_x = -27.0
+bounds_max_x = 27.0

@@ -1,0 +1,138 @@
+[gd_resource type="Resource" load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scripts/terrain/map_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/terrain/map_op.gd" id="2_op"]
+[ext_resource type="Script" path="res://scripts/terrain/map_structure.gd" id="3_struct"]
+[ext_resource type="Script" path="res://scripts/terrain/map_hazard.gd" id="4_hazard"]
+[ext_resource type="Script" path="res://scripts/terrain/map_objective.gd" id="5_obj"]
+
+[sub_resource type="Resource" id="op_ground"]
+script = ExtResource("2_op")
+kind = "rect"
+rect = Rect2(-30, -4, 60, 4)
+solid = true
+
+[sub_resource type="Resource" id="op_spire"]
+script = ExtResource("2_op")
+kind = "rect"
+rect = Rect2(-2, 0, 4, 6)
+solid = true
+
+[sub_resource type="Resource" id="op_butte_west"]
+script = ExtResource("2_op")
+kind = "rect"
+rect = Rect2(-14, 0, 3, 1.5)
+solid = true
+
+[sub_resource type="Resource" id="op_butte_east"]
+script = ExtResource("2_op")
+kind = "rect"
+rect = Rect2(11, 0, 3, 1.5)
+solid = true
+
+[sub_resource type="Resource" id="op_perch_leg"]
+script = ExtResource("2_op")
+kind = "rect"
+rect = Rect2(-22, 0, 0.5, 2)
+solid = true
+
+[sub_resource type="Resource" id="op_perch"]
+script = ExtResource("2_op")
+kind = "rect"
+rect = Rect2(-24, 2, 5, 0.5)
+solid = true
+
+[sub_resource type="Resource" id="op_cover_west"]
+script = ExtResource("2_op")
+kind = "rect"
+rect = Rect2(-8, 0, 0.5, 1.0)
+solid = true
+
+[sub_resource type="Resource" id="op_cover_east"]
+script = ExtResource("2_op")
+kind = "rect"
+rect = Rect2(6, 0, 0.5, 1.4)
+solid = true
+
+[sub_resource type="Resource" id="struct_spire"]
+script = ExtResource("3_struct")
+structure_name = "spire"
+region = Rect2(-2, 0, 4, 6)
+anchors = PackedVector2Array(-1.5, 0.5, 1.5, 0.5)
+
+[sub_resource type="Resource" id="struct_perch"]
+script = ExtResource("3_struct")
+structure_name = "perch"
+region = Rect2(-24, 2, 5, 0.5)
+anchors = PackedVector2Array(-21.75, 1.0)
+
+[sub_resource type="Resource" id="hazard_spire_barrel_a"]
+script = ExtResource("4_hazard")
+hazard_name = "spire_barrel_a"
+kind = "explosive"
+position = Vector3(-4, 1.5, 0)
+explosion_radius = 3.0
+damage_max = 30.0
+knockback_force = 12.0
+
+[sub_resource type="Resource" id="hazard_spire_barrel_b"]
+script = ExtResource("4_hazard")
+hazard_name = "spire_barrel_b"
+kind = "explosive"
+position = Vector3(4, 1.5, 0)
+explosion_radius = 3.0
+damage_max = 30.0
+knockback_force = 12.0
+
+[sub_resource type="Resource" id="obj_control_perch"]
+script = ExtResource("5_obj")
+objective_name = "perch_control"
+kind = "control_zone"
+region = Rect2(-24, 2.5, 5, 2.5)
+order = 0
+structure_name = ""
+
+[sub_resource type="Resource" id="obj_cp_butte_west"]
+script = ExtResource("5_obj")
+objective_name = "cp_butte_west"
+kind = "checkpoint"
+region = Rect2(-14, 1.5, 3, 2.5)
+order = 0
+structure_name = ""
+
+[sub_resource type="Resource" id="obj_cp_butte_east"]
+script = ExtResource("5_obj")
+objective_name = "cp_butte_east"
+kind = "checkpoint"
+region = Rect2(11, 1.5, 3, 2.5)
+order = 1
+structure_name = ""
+
+[sub_resource type="Resource" id="obj_cp_spire_top"]
+script = ExtResource("5_obj")
+objective_name = "cp_spire_top"
+kind = "checkpoint"
+region = Rect2(-2, 6, 4, 2)
+order = 2
+structure_name = ""
+
+[sub_resource type="Resource" id="obj_siege_spire"]
+script = ExtResource("5_obj")
+objective_name = "siege_spire"
+kind = "siege_target"
+region = Rect2(-2, 0, 4, 6)
+order = 0
+structure_name = "spire"
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Spire Approach"
+terrain_ops = [SubResource("op_ground"), SubResource("op_spire"), SubResource("op_butte_west"), SubResource("op_butte_east"), SubResource("op_perch_leg"), SubResource("op_perch"), SubResource("op_cover_west"), SubResource("op_cover_east")]
+structures = [SubResource("struct_spire"), SubResource("struct_perch")]
+hazards = [SubResource("hazard_spire_barrel_a"), SubResource("hazard_spire_barrel_b")]
+objectives = [SubResource("obj_control_perch"), SubResource("obj_cp_butte_west"), SubResource("obj_cp_butte_east"), SubResource("obj_cp_spire_top"), SubResource("obj_siege_spire")]
+supported_modes = PackedStringArray("Elimination", "Control", "Siege", "Survive", "Mobility Race")
+spawn_points = PackedVector3Array(-10, 2, 0, 10, 2, 0)
+wind_max = 3.0
+bounds_min_x = -27.0
+bounds_max_x = 27.0

@@ -1,0 +1,46 @@
+[gd_resource type="Resource" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/mechs/mech_definition.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/mechs/vulcan_modifier.tres" id="2_mod"]
+[ext_resource type="Resource" path="res://data/weapons/rocket.tres" id="3_rocket"]
+[ext_resource type="Resource" path="res://data/weapons/ricochet.tres" id="4_rico"]
+[ext_resource type="Script" path="res://scripts/mechs/mech_ability.gd" id="5_ab"]
+
+[sub_resource type="Resource" id="ab_dash"]
+script = ExtResource("5_ab")
+ability_name = "dash"
+display_name = "Assault Dash"
+input = "dash"
+trigger = "burst"
+energy_cost = 25.0
+cooldown = 4.0
+duration = 0.6
+param = 0.25
+
+[sub_resource type="Resource" id="ab_airdash"]
+script = ExtResource("5_ab")
+ability_name = "air_dash"
+display_name = "Air Dash"
+input = "dash"
+trigger = "burst"
+energy_cost = 25.0
+cooldown = 5.0
+param = 11.0
+airborne = true
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Vulcan"
+max_health = 70.0
+mass = 1.0
+max_speed = 9.0
+acceleration = 45.0
+jump_velocity = 10.5
+dash_speed = 0.0
+dash_cost = 25.0
+jetpack_fuel = 20.0
+jetpack_thrust = 45.0
+jetpack_burn = 20.0
+weapons = [ExtResource("3_rocket"), ExtResource("4_rico")]
+weapon_modifier = ExtResource("2_mod")
+abilities = [SubResource("ab_dash"), SubResource("ab_airdash")]

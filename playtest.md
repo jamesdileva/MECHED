@@ -132,6 +132,16 @@ Press **F3** first to hide the debug HUD — then, per the roadmap verification,
 - [ ] **END** jumps to the result — winner line appears; **START** returns to the clean battlefield.
 - [ ] **FILE** cycles saved replays; BACK returns to the menu.
 
+### 15. Content expansion (S43) — new roster, weapons, battlefields
+- [ ] **Mech select lists five chassis** — the new **VULCAN** (glass cannon: 70 HP, fast, short jetpack, Assault Dash + Air Dash). Feel it: dash out of trouble, air-dash mid-jump to redirect, and mind that you die fast.
+- [ ] **Weapon cycle (Tab) shows five weapons** on Standard-family chassis — new **MORTAR** (slow heavy lob, huge crater, big knockback) and **RICOCHET** (bounces twice — try skipping shots off walls/terrain into a target). Weapon HUD badge names them.
+- [ ] Vulcan's default loadout is Rocket + Ricochet only; its Ricochet becomes **[Shredder Shell]** (twin split shot).
+- [ ] **Map select lists five battlefields** — new **BROKEN MESA** (twin mesas via staircases, pre-blasted midfield craters, one crater pools lava, a collapsible stone ARCH, barrel pair on the west mesa, **windy**) and **SPIRE APPROACH** (a 6m central spire, perch platform on a pillar, flanking buttes, barrels at the spire base, **calm precision wind**).
+- [ ] Broken Mesa: shell the **arch columns** to drop the deck onto whoever stands under it; race route is midfield → ridge top → east mesa; control point sits on the east mesa.
+- [ ] Spire Approach: **siege target is the spire** — carve its two base anchors and the whole tower collapses; control point on the perch; race gates west butte → east butte → **spire top** (the mobility test).
+- [ ] Mode select buttons show proper names for all five modes (was blank before this fix).
+- [ ] Air dash gating: Strider's dash works **on the ground**, Wraith's air dash only **while airborne** (regression fix — try both).
+
 ## Notes
 
 (write findings here)

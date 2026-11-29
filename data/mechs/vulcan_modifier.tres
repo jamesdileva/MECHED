@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_modifier.gd" id="1_mod"]
+[ext_resource type="Resource" path="res://data/weapons/transformations/shredder_shell.tres" id="2_shred"]
+
+[resource]
+script = ExtResource("1_mod")
+display_name = "Vulcan Weapons"
+speed_mult = 1.15
+damage_mult = 1.2
+knockback_mult = 1.0
+transformations = [ExtResource("2_shred")]

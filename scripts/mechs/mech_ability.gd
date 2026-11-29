@@ -21,3 +21,6 @@ extends Resource
 ## Per-mechanic numeric: brace damage multiplier, climb speed, air-dash
 ## speed, hover fuel fraction — whatever the mechanic interprets.
 @export var param := 1.0
+## Burst gating (S43): when true the ability only fires while airborne
+## (air dash); false fires anywhere (ground dash).
+@export var airborne := false
