@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/fx/fx_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+spark_count = 40
+smoke_count = 14
+debris_count = 16
+ring_duration = 0.28
+recoil_radians = 0.18
+shake_per_radius = 0.12
+shake_max_offset = 0.055
+shake_decay = 3.5
+sfx_volume = 0.7

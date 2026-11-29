@@ -18,6 +18,7 @@ func _ready() -> void:
 
 ## FIGHT clears the spectator flag — the menu entry point owns the mode.
 func _on_fight() -> void:
+	Fx.play("click")
 	MatchSession.spectator = false
 	get_tree().change_scene_to_file(MECH_SELECT)
 
@@ -25,10 +26,12 @@ func _on_fight() -> void:
 ## SPECTATE (S38): the selects now name AI 1's chassis/map/mode; the battle
 ## runs AI vs AI while the player watches.
 func _on_spectate() -> void:
+	Fx.play("click")
 	MatchSession.spectator = true
 	get_tree().change_scene_to_file(MECH_SELECT)
 
 
 ## REPLAYS (S38): scrub recorded matches.
 func _on_replays() -> void:
+	Fx.play("click")
 	get_tree().change_scene_to_file(REPLAY_VIEWER)

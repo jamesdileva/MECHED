@@ -13,6 +13,10 @@ extends Node3D
 @onready var _result_label: Label = %ResultLabel
 @onready var _rematch_button: Button = %RematchButton
 
+## The timestamp of the last blast the camera shook for (S45: shake fires
+## once per impact, not every frame the impact hold stays fresh).
+var _last_shaken_impact := 0
+
 
 func _ready() -> void:
 	# Match flow (S20/S21): the menus chose the player's chassis, difficulty,
@@ -51,6 +55,12 @@ func _process(_delta: float) -> void:
 	# the active mech); the camera handles framing, holds, and overview.
 	_camera.focus_node = _match.camera_focus_node()
 	_camera.impact = _match.last_impact
+	# S45 trauma shake: a NEW blast (fresh timestamp) kicks the camera,
+	# scaled by the blast radius through FxConfig.
+	if _match.last_impact.get("at", 0) != _last_shaken_impact:
+		_last_shaken_impact = int(_match.last_impact.get("at", 0))
+		_camera.add_trauma(float(_match.last_impact.get("radius", 0.0))
+				* float(Fx.config.shake_per_radius))
 	# Victory/defeat overlay (S20): shows once when the match ends, then
 	# grabs focus so REMATCH / MAIN MENU are controller-navigable.
 	if _match.turn_manager.state.match_result != &"" and not _victory.visible:
@@ -60,6 +70,7 @@ func _process(_delta: float) -> void:
 				String(_match.turn_manager.state.match_result))
 		_victory.visible = true
 		_rematch_button.grab_focus()
+		Fx.play("win")
 
 
 ## The overlay line (S38): a spectator has no side to cheer for — the result

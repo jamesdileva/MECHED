@@ -45,6 +45,14 @@ var _climb_speed := 3.0
 ## turns like GunBound's angle memory.
 var aim_angle := 45.0
 
+## Fire feedback state (S45): barrel recoil (radians, springs back) and the
+## hit-flash timer (seconds; the flash material clears at zero).
+var _recoil := 0.0
+var _flash := 0.0
+
+const HIT_FLASH_S := 0.15
+const RECOIL_RECOVER := 6.0
+
 ## Bastion's anchor stance (S10): blast-immune but immobile. Toggled by the
 ## driver; cleared when the turn passes.
 var anchored := false
@@ -71,8 +79,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	aim_angle = clampf(aim_angle - aim_axis * AIM_SPEED_DEG * delta, AIM_MIN_DEG, AIM_MAX_DEG)
-	_aim_pivot.rotation.z = deg_to_rad(aim_angle)
+	# Recoil (S45) kicks the barrel down from the aim pose, then springs back.
+	_aim_pivot.rotation.z = deg_to_rad(aim_angle) - _recoil
 	_tick_ability_timers(delta)
+	_tick_feedback(delta)
 	if climbing:
 		# Wall cling: gravity off, steady climb up the wall face.
 		velocity = Vector3(0.0, _climb_speed, 0.0)
@@ -256,6 +266,60 @@ func apply_balance(cfg: Resource) -> void:
 
 func sync_health(value: float) -> void:
 	health = value
+
+
+## Fire feedback (S45): barrel recoil (kicks with charge power, springs back
+## through _tick_feedback) plus a one-shot muzzle flash. Presentation only —
+## the match layer calls this from the shared release path.
+func fire_feedback(power: float) -> void:
+	_recoil = float(Fx.config.recoil_radians) * clampf(power, 0.0, 1.0)
+	var visual: Node3D = _visual if _visual != null else get_node_or_null("Visual")
+	if visual == null or not is_inside_tree():
+		return
+	var flash := OmniLight3D.new()
+	flash.light_color = Color(1.0, 0.75, 0.35)
+	flash.light_energy = 3.5
+	flash.omni_range = 4.0
+	flash.shadow_enabled = false
+	visual.add_child(flash)
+	flash.position = visual.get_node("AimPivot/Muzzle").position
+	var tween := create_tween()
+	tween.tween_property(flash, "light_energy", 0.0, 0.1)
+	tween.tween_callback(flash.queue_free)
+
+
+## Hit flash (S45): the body glows white briefly when damaged; _tick_feedback
+## clears it. Detached (headless) instances track the timer only.
+func damage_feedback() -> void:
+	_flash = HIT_FLASH_S
+	var visual: Node3D = _visual if _visual != null else get_node_or_null("Visual")
+	if visual == null:
+		return
+	var body: MeshInstance3D = visual.get_node_or_null("Body")
+	if body == null:
+		return
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(1.0, 0.9, 0.8)
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.8, 0.6)
+	mat.emission_energy_multiplier = 2.0
+	body.material_override = mat
+
+
+## Decays recoil and the hit-flash timer; the flash material clears when the
+## timer runs out. Headless-testable directly (no tree needed).
+func _tick_feedback(delta: float) -> void:
+	_recoil = maxf(0.0, _recoil - RECOIL_RECOVER * delta * (_recoil + 0.05))
+	if _flash <= 0.0:
+		return
+	_flash -= delta
+	if _flash <= 0.0:
+		_flash = 0.0
+		var visual: Node3D = _visual if _visual != null else get_node_or_null("Visual")
+		if visual != null:
+			var body: MeshInstance3D = visual.get_node_or_null("Body")
+			if body != null:
+				body.material_override = null
 
 
 func should_respawn() -> bool:

@@ -142,6 +142,16 @@ Press **F3** first to hide the debug HUD — then, per the roadmap verification,
 - [ ] Mode select buttons show proper names for all five modes (was blank before this fix).
 - [ ] Air dash gating: Strider's dash works **on the ground**, Wraith's air dash only **while airborne** (regression fix — try both).
 
+### 16. Game feel / presentation (S45) — the tuning pass
+- [ ] **Explosions feel weighty**: flash + expanding shockwave ring + sparks + smoke lingering + debris chunks + a blast light. Fire at terrain and at mechs — judge the punch.
+- [ ] **Camera shake**: shots you land kick the camera, scaled by blast size (Mortar >> Rocket >> Ricochet); it settles quickly, never nausea-inducing. Shake should never fight readability.
+- [ ] **Sound**: shot crack, blast boom, hit thud on damage, jump/dash whooshes, victory sting, menu clicks. Volumes sit comfortably with the SFX slider (`data/fx/fx_config.tres` `sfx_volume`).
+- [ ] **Weapon trails**: shells leave an orange wake — judge readability of long arcs (Mortar especially).
+- [ ] **Fire feedback**: the barrel kicks down on release (harder at full charge) and a muzzle flash pops.
+- [ ] **Hit feedback**: a mech you damage flashes white briefly.
+- [ ] **Destruction feedback**: craters + debris + shake together should make terrain kills feel like events.
+- [ ] Tuning knobs live in `data/fx/fx_config.tres` (particle counts, ring duration, recoil, shake intensity/decay, volume) — note anything you'd change and we tune it as a data edit.
+
 ## Notes
 
 (write findings here)

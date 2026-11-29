@@ -412,6 +412,7 @@ func _release_fire(mech, index: int, power: float) -> void:
 	if turn_manager.submit_action(action, index):
 		_spawn_projectile(mech, power)
 		_record_shot(mech, power)
+		Fx.play("shot", mech.global_position)
 	mech.charge = 0.0
 
 
@@ -453,6 +454,7 @@ func _drive_abilities(mech, index: int, delta: float, in_move_phase: bool,
 					_record_ability(mech, ability.ability_name)
 					mech.apply_ability(ability)
 					mech.start_cooldown(ability.ability_name, ability.cooldown)
+					Fx.play("dash", mech.global_position)
 			"hold":
 				var gates: bool = in_move_phase and InputLayer.is_action_pressed(input) \
 						and ready
@@ -513,6 +515,8 @@ func _drive_player(mech, index: int, delta: float) -> void:
 			and InputLayer.is_action_just_pressed("jump")
 			and mech.is_on_floor()
 			and turn_manager.spend_jump(index))
+	if mech.want_jump:
+		Fx.play("jump", mech.global_position)
 	# Jetpack (S09): hold jump while airborne to thrust. Fuel drains per tick
 	# through the turn manager; a refused spend cuts thrust (empty tank).
 	mech.want_thrust = (may_move
@@ -552,6 +556,7 @@ func _spawn_projectile(mech, power: float) -> void:
 		stats["damage_max"] = stats.get("damage_max", 0.0) * 1.3
 	stats["damage_max"] = stats.get("damage_max", 0.0) * Balance.config.damage_mult
 	var muzzle: Node3D = mech.get_node("Visual/AimPivot/Muzzle")
+	mech.fire_feedback(power)
 	var count: int = stats.get("projectile_count", 1)
 	var spread: float = stats.get("spread_degrees", 0.0)
 	var homing: float = stats.get("homing_strength", 0.0)
@@ -618,9 +623,11 @@ func _resolve_impact(position: Vector3, stats: Dictionary, is_final: bool) -> vo
 	fx.blast_radius = stats.get("explosion_radius", Ballistics.EXPLOSION_RADIUS)
 	get_tree().current_scene.add_child(fx)
 	fx.global_position = position
-	# S27 impact hold: presentation reads this to hold the camera on the blast.
-	last_impact = {"pos": position, "at": Time.get_ticks_msec()}
+	# S27 impact hold / S45 shake: presentation reads this for the camera.
+	last_impact = {"pos": position, "at": Time.get_ticks_msec(),
+			"radius": stats.get("explosion_radius", Ballistics.EXPLOSION_RADIUS)}
 	_record_impact(position, stats)
+	Fx.play("explosion", position)
 
 	var params := PhysicsShapeQueryParameters3D.new()
 	var sphere := SphereShape3D.new()
@@ -697,7 +704,8 @@ func _detonate_barrel(barrel) -> void:
 	fx.blast_radius = radius
 	get_tree().current_scene.add_child(fx)
 	fx.global_position = position
-	last_impact = {"pos": position, "at": Time.get_ticks_msec()}
+	last_impact = {"pos": position, "at": Time.get_ticks_msec(), "radius": radius}
+	Fx.play("explosion", position)
 
 	var params := PhysicsShapeQueryParameters3D.new()
 	var sphere := SphereShape3D.new()
@@ -740,6 +748,9 @@ func _apply_damage(mech: Node, amount: float, source := "shot") -> void:
 	var applied: float = amount * mech.damage_taken_mult()
 	var new_health: float = turn_manager.state.apply_damage(entity_name, applied)
 	mech.sync_health(new_health)
+	mech.damage_feedback()
+	if source != "zone":
+		Fx.play("hit", mech.global_position)
 	if replay != null:
 		replay.record(MatchReplayScript.TYPE_DAMAGE, {
 			"entity": entity_name,

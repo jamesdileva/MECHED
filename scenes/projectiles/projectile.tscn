@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/projectiles/projectile.gd" id="1_proj"]
 
@@ -16,6 +16,17 @@ material = SubResource("proj_mat")
 radius = 0.15
 height = 0.3
 
+[sub_resource type="StandardMaterial3D" id="trail_mat"]
+albedo_color = Color(1, 0.7, 0.25, 0.5)
+emission_enabled = true
+emission = Color(1, 0.6, 0.2, 1)
+emission_energy_multiplier = 1.2
+
+[sub_resource type="SphereMesh" id="trail_mesh"]
+material = SubResource("trail_mat")
+radius = 0.05
+height = 0.1
+
 [node name="Projectile" type="RigidBody3D"]
 contact_monitor = true
 max_contacts_reported = 4
@@ -27,3 +38,18 @@ shape = SubResource("proj_shape")
 
 [node name="Mesh" type="MeshInstance3D" parent="."]
 mesh = SubResource("proj_mesh")
+
+[node name="Trail" type="CPUParticles3D" parent="."]
+emitting = true
+amount = 60
+lifetime = 0.35
+local_coords = false
+mesh = SubResource("trail_mesh")
+direction = Vector3(0, 0, 0)
+spread = 15.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.4
+scale_amount_min = 0.5
+scale_amount_max = 1.0
+color = Color(1, 0.7, 0.25, 0.5)
